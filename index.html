@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>План на месяц</title>
+  <style>
+    :root{
+      --bg:#030303;
+      --bg2:#0a0a0a;
+      --panel:#101010;
+      --panel2:#151515;
+      --line:#242424;
+      --line2:#353535;
+      --text:#f2f2f2;
+      --muted:#8a8a8a;
+      --radius:24px;
+      --shadow:0 18px 45px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,.05), transparent 22%),
+        radial-gradient(circle at bottom right, rgba(255,255,255,.035), transparent 24%),
+        linear-gradient(180deg,#020202,#090909 45%, #050505 100%);
+      line-height:1.35;
+    }
+    body::before{
+      content:"";position:fixed;inset:0;pointer-events:none;opacity:.04;
+      background-image:linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size:3px 3px, 4px 4px;
+    }
+    .wrap{max-width:480px;margin:0 auto;padding:12px 12px 28px;position:relative}
+    .glass{background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012));border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+    .hero{padding:16px 18px;border-radius:28px;margin-bottom:10px;position:sticky;top:8px;z-index:30}
+    h1,h2,h3,h4,p{margin:0}
+    .hero-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .hero-progress{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .progress-mini{padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+    .progress-mini b{display:block;font-size:15px;font-weight:800;letter-spacing:.02em}
+    .progress-mini span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+    h1{font-size:26px;line-height:1.04;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
+    h2{font-size:17px;font-weight:820;letter-spacing:.06em;text-transform:uppercase}
+    h3{font-size:14px;font-weight:780;letter-spacing:.03em}
+    h4{font-size:11px;font-weight:780;letter-spacing:.12em;text-transform:uppercase;color:#d5d5d5}
+    .tab-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:22px;position:sticky;top:86px;z-index:29;margin-bottom:10px}
+    .tab-btn,.seg-btn,.weekday-chip{
+      border:none;cursor:pointer;color:#bdbdbd;background:transparent;padding:12px 8px;border-radius:16px;font-size:12px;font-weight:820;text-transform:uppercase;letter-spacing:.06em;min-width:0;
+    }
+    .tab-btn.active,.seg-btn.active,.weekday-chip.active{background:#f1f1f1;color:#050505}
+    .tab-content{display:none;padding:12px;border-radius:26px}
+    .tab-content.active{display:block}
+    .section{padding:12px;border-radius:22px;margin-bottom:10px}
+    .compact{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+    .metric{padding:12px;border-radius:18px;background:linear-gradient(180deg,#111,#0b0b0b);border:1px solid var(--line);text-align:center}
+    .metric strong{display:block;font-size:16px;margin-bottom:2px}
+    .muted{font-size:11px;color:var(--muted)}
+    .weekday-row,.training-switch{display:flex;gap:8px;flex-wrap:wrap}
+    .weekday-row{margin-top:10px}
+    .weekday-chip{flex:1 1 calc(25% - 8px);min-width:72px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:#ddd}
+    .planner-grid,.training-stack,.recipe-list,.pool{display:grid;gap:10px}
+    .day-card,.training-card,.recipe-card,.meal-option{padding:13px;border-radius:22px;background:linear-gradient(180deg,#101010,#0a0a0a);border:1px solid var(--line);box-shadow:var(--shadow)}
+    .day-top,.card-head,.recipe-head,.training-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .day-top,.card-head,.recipe-head{margin-bottom:10px}
+    .day-name{font-size:17px;font-weight:820}
+    .day-sub,.card-sub,.recipe-sub{font-size:12px;color:var(--muted);margin-top:3px}
+    .mini-tag,.index-badge{display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.05)}
+    .mini-tag{padding:7px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+    .index-badge{min-width:42px;height:42px;font-weight:800;font-size:13px}
+    .meal-group+.meal-group{margin-top:10px}
+    label{display:block;font-size:11px;color:#c8c8c8;margin-bottom:6px;letter-spacing:.1em;text-transform:uppercase}
+    select{
+      width:100%;max-width:100%;background:#0c0c0c;color:#fff;border:1px solid var(--line2);border-radius:14px;padding:13px 40px 13px 12px;font-size:14px;appearance:none;outline:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+      background-image:linear-gradient(45deg, transparent 50%, #bdbdbd 50%),linear-gradient(135deg, #bdbdbd 50%, transparent 50%);
+      background-position:calc(100% - 18px) calc(50% - 3px), calc(100% - 12px) calc(50% - 3px);
+      background-size:6px 6px,6px 6px;background-repeat:no-repeat;
+    }
+    .meal-option ul,.recipe-steps{margin:8px 0 0;padding-left:17px}
+    .meal-option li+li,.recipe-steps li+li{margin-top:5px}
+    .training-switch{padding:4px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025)}
+    .seg-btn{flex:1}
+    .train-view{display:none}
+    .train-view.active{display:block}
+    .week-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+    .week-pill{padding:10px 6px;border-radius:16px;text-align:center;border:1px solid var(--line);background:linear-gradient(180deg,#111,#0c0c0c)}
+    .week-pill b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+    .week-pill span{font-size:11px;color:var(--muted)}
+    .training-card{position:relative;overflow:hidden;background:linear-gradient(140deg, rgba(255,255,255,.04), rgba(255,255,255,.01) 38%),linear-gradient(180deg,#121212,#0a0a0a)}
+    .training-card::after{content:"";position:absolute;inset:auto -30% -50% auto;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle, rgba(255,255,255,.12), transparent 60%);opacity:.28}
+    .exercise-list{display:grid;gap:8px;position:relative;z-index:1}
+    .exercise{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 11px;border-radius:15px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05)}
+    .exercise span:first-child{font-size:13px;color:#efefef}
+    .exercise span:last-child{font-size:12px;color:#b9b9b9;white-space:nowrap}
+    .recipe-card details{margin-top:6px}
+    .recipe-card summary{list-style:none;cursor:pointer;padding:12px;border-radius:15px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);font-size:13px;font-weight:700}
+    .recipe-card summary::-webkit-details-marker{display:none}
+    .recipe-card details[open] summary{margin-bottom:8px;background:rgba(255,255,255,.06)}
+    .recipe-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+    .recipe-meta span{font-size:11px;color:#d8d8d8;border:1px solid var(--line2);border-radius:999px;padding:6px 10px;background:rgba(255,255,255,.04)}
+    @media (min-width:420px){.pool{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero glass">
+      <div class="hero-top">
+        <h1>План на месяц</h1>
+      </div>
+      <div class="hero-progress">
+        <div class="progress-mini"><b id="monthDone">0 / 30</b><span>дней закрыто</span></div>
+        <div class="progress-mini"><b id="weekDone">0 / 4</b><span>тренировок неделя</span></div>
+      </div>
+    </header>
+
+    <div class="tab-buttons glass">
+      <button class="tab-btn active" data-tab="nutrition-tab">Питание</button>
+      <button class="tab-btn" data-tab="training-tab">Тренировки</button>
+      <button class="tab-btn" data-tab="recipes-tab">Рецепт</button>
+    </div>
+
+    <section class="tab-content glass active" id="nutrition-tab">
+      <div class="section glass">
+        <h2>Основа</h2>
+        <div class="compact">
+          <div class="metric"><strong>1900–2200</strong><span class="muted">ккал</span></div>
+          <div class="metric"><strong>130–160 г</strong><span class="muted">белка</span></div>
+          <div class="metric"><strong>4× / нед</strong><span class="muted">тренинг</span></div>
+        </div>
+        <div class="weekday-row" id="weekdayFilters"></div>
+      </div>
+
+      <div class="section glass">
+        <h2>Дни</h2>
+        <div class="planner-grid" id="plannerGrid"></div>
+      </div>
+
+      <div class="section glass">
+        <h2>Список блюд</h2>
+        <div class="pool" id="mealPool"></div>
+      </div>
+    </section>
+
+    <section class="tab-content glass" id="training-tab">
+      <div class="section glass">
+        <div class="training-top">
+          <h2>Тренировки</h2>
+          <div class="training-switch">
+            <button class="seg-btn active" data-train="home-view">Дом</button>
+            <button class="seg-btn" data-train="gym-view">Зал</button>
+          </div>
+        </div>
+        <div class="week-strip">
+          <div class="week-pill"><b>Пн</b><span>сессия</span><label class="week-check"><input type="checkbox" data-workout="0"></label></div>
+          <div class="week-pill"><b>Ср</b><span>сессия</span><label class="week-check"><input type="checkbox" data-workout="1"></label></div>
+          <div class="week-pill"><b>Пт</b><span>сессия</span><label class="week-check"><input type="checkbox" data-workout="2"></label></div>
+          <div class="week-pill"><b>Сб</b><span>сессия</span><label class="week-check"><input type="checkbox" data-workout="3"></label></div>
+        </div>
+
+        <div class="train-view active" id="home-view">
+          <div class="training-stack">
+            <article class="training-card">
+              <div class="card-head"><div><h3>Дом A</h3><div class="card-sub">турник • база • сила</div></div><div class="index-badge">A</div></div>
+              <div class="exercise-list">
+                <div class="exercise"><span>Скакалка + разминка</span><span>5 мин</span></div>
+                <div class="exercise"><span>Подтягивания</span><span>4 подхода</span></div>
+                <div class="exercise"><span>Отжимания</span><span>4 × 12–20</span></div>
+                <div class="exercise"><span>Приседания</span><span>4 × 20</span></div>
+                <div class="exercise"><span>Выпады</span><span>3 × 12 / нога</span></div>
+                <div class="exercise"><span>Планка</span><span>3 × 40–60 сек</span></div>
+                <div class="exercise"><span>Скакалка финиш</span><span>6 × 45 сек</span></div>
+              </div>
+            </article>
+            <article class="training-card">
+              <div class="card-head"><div><h3>Дом B</h3><div class="card-sub">выносливость • пресс • темп</div></div><div class="index-badge">B</div></div>
+              <div class="exercise-list">
+                <div class="exercise"><span>Лёгкая скакалка</span><span>4 мин</span></div>
+                <div class="exercise"><span>Берпи</span><span>4 × 12</span></div>
+                <div class="exercise"><span>Приседания</span><span>4 × 20</span></div>
+                <div class="exercise"><span>Отжимания</span><span>4 × 15</span></div>
+                <div class="exercise"><span>Подтягивания обратным хватом</span><span>4 подхода</span></div>
+                <div class="exercise"><span>Подъём коленей</span><span>4 × 15</span></div>
+                <div class="exercise"><span>Скалолаз + растяжка</span><span>3 × 30 сек</span></div>
+              </div>
+            </article>
+            <article class="training-card">
+              <div class="card-head"><div><h3>Ритм недели</h3><div class="card-sub">Пн A • Ср B • Пт A • Сб B</div></div><div class="index-badge">4×</div></div>
+            </article>
+          </div>
+        </div>
+
+        <div class="train-view" id="gym-view">
+          <div class="training-stack">
+            <article class="training-card">
+              <div class="card-head"><div><h3>Зал 1</h3><div class="card-sub">верх тела</div></div><div class="index-badge">1</div></div>
+              <div class="exercise-list">
+                <div class="exercise"><span>Жим лёжа</span><span>4 × 6–10</span></div>
+                <div class="exercise"><span>Тяга верхнего блока</span><span>4 × 8–12</span></div>
+                <div class="exercise"><span>Жим гантелей сидя</span><span>3 × 8–12</span></div>
+                <div class="exercise"><span>Тяга горизонтального блока</span><span>3 × 10–12</span></div>
+                <div class="exercise"><span>Бицепс</span><span>3 × 10–12</span></div>
+                <div class="exercise"><span>Трицепс</span><span>3 × 10–12</span></div>
+              </div>
+            </article>
+            <article class="training-card">
+              <div class="card-head"><div><h3>Зал 2</h3><div class="card-sub">низ тела</div></div><div class="index-badge">2</div></div>
+              <div class="exercise-list">
+                <div class="exercise"><span>Присед или жим ногами</span><span>4 × 6–10</span></div>
+                <div class="exercise"><span>Румынская тяга</span><span>4 × 8–10</span></div>
+                <div class="exercise"><span>Выпады с гантелями</span><span>3 × 10 / нога</span></div>
+                <div class="exercise"><span>Сгибание ног</span><span>3 × 12</span></div>
+                <div class="exercise"><span>Икры</span><span>4 × 15–20</span></div>
+                <div class="exercise"><span>Пресс</span><span>4 подхода</span></div>
+              </div>
+            </article>
+            <article class="training-card">
+              <div class="card-head"><div><h3>Зал 3</h3><div class="card-sub">верх тела 2</div></div><div class="index-badge">3</div></div>
+              <div class="exercise-list">
+                <div class="exercise"><span>Жим гантелей под углом</span><span>4 × 8–12</span></div>
+                <div class="exercise"><span>Тяга штанги / Т-грифа</span><span>4 × 8–12</span></div>
+                <div class="exercise"><span>Разведения на плечи</span><span>3 × 12–15</span></div>
+                <div class="exercise"><span>Брусья / тренажёр</span><span>3 × 8–12</span></div>
+                <div class="exercise"><span>Тяга к лицу</span><span>3 × 12–15</span></div>
+                <div class="exercise"><span>Лёгкое кардио</span><span>10 мин</span></div>
+              </div>
+            </article>
+            <article class="training-card">
+              <div class="card-head"><div><h3>Зал 4</h3><div class="card-sub">низ тела 2</div></div><div class="index-badge">4</div></div>
+              <div class="exercise-list">
+                <div class="exercise"><span>Фронтальный / гакк-присед</span><span>4 × 8–10</span></div>
+                <div class="exercise"><span>Тяга на прямых ногах</span><span>3 × 10</span></div>
+                <div class="exercise"><span>Жим ногами узко</span><span>3 × 12</span></div>
+                <div class="exercise"><span>Ягодичный мост</span><span>3 × 10–12</span></div>
+                <div class="exercise"><span>Скручивания</span><span>4 подхода</span></div>
+                <div class="exercise"><span>Ходьба дорожка</span><span>10–15 мин</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-content glass" id="recipes-tab">
+      <div class="section glass">
+        <h2>Рецепт</h2>
+        <div class="recipe-list" id="recipeList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const breakfasts = [
+      { title:'Овсянка 80 г + 2 яйца + банан 120 г', time:'10–12 мин', steps:['Залей овсянку водой 200–250 мл и вари 5–7 минут.', 'Яйца отвари 8–10 минут или сделай глазунью без лишнего масла.', 'Банан нарежь и съешь отдельно или добавь в овсянку.'] },
+      { title:'Творог 5% 200 г + ягоды 100 г + орехи 20 г + яблоко 150 г', time:'2 мин', steps:['Выложи творог в миску.', 'Добавь ягоды и орехи сверху.', 'Яблоко нарежь и подай отдельно.'] },
+      { title:'Омлет из 3 яиц + овощи 200 г + цельнозерновой хлеб 60 г', time:'8–10 мин', steps:['Взбей 3 яйца с щепоткой соли.', 'Обжарь или протуши овощи 3–4 минуты.', 'Влей яйца, доведи до готовности под крышкой.', 'Хлеб подсуши на сухой сковороде или в тостере.'] },
+      { title:'Греческий йогурт 250 г + мюсли 60 г + фрукт 150 г', time:'2 мин', steps:['Выложи йогурт в глубокую тарелку.', 'Добавь мюсли перед едой, чтобы они не размокли.', 'Фрукт нарежь сверху или съешь отдельно.'] },
+      { title:'Лаваш 80 г + курица или индейка 150 г + овощи 150 г', time:'10 мин', steps:['Курицу или индейку заранее запеки или обжарь без лишнего масла.', 'Нарежь овощи тонко.', 'Сложи мясо и овощи в лаваш, сверни плотным рулетом.', 'Для вкуса можно добавить 20–30 г йогурта как соус.'] }
+    ];
+    const lunches = [
+      { title:'Куриная грудка 180 г + рис 80 г сухого + салат 200 г', time:'25–30 мин', steps:['Рис промой и вари 12–15 минут.', 'Курицу посоли, добавь специи и жарь/запекай до готовности.', 'Салат собери из огурца, помидора и зелени, заправь лимоном или 1 ч. л. масла.'] },
+      { title:'Говядина 170 г + гречка 80 г сухой + овощи 200 г', time:'30–35 мин', steps:['Гречку промой и вари 15–18 минут.', 'Говядину нарежь кусочками и туши на среднем огне до мягкости.', 'Овощи быстро обжарь или протуши отдельно 5–7 минут.'] },
+      { title:'Индейка 180 г + запечённый картофель 250 г + зелень 50 г', time:'30 мин', steps:['Картофель нарежь дольками, посоли и запекай 25–30 минут.', 'Филе индейки жарь на сковороде или запеки до готовности.', 'Перед подачей добавь много зелени.'] },
+      { title:'Рыба 180 г + булгур 80 г сухого + овощи 200 г', time:'20–25 мин', steps:['Булгур залей водой 1:2 и вари 12–15 минут.', 'Рыбу посоли, добавь лимон и запеки или обжарь.', 'Овощи приготовь на пару, гриле или сковороде.'] },
+      { title:'Чечевица или фасоль 150 г готовых + курица 150 г + салат 200 г', time:'15–20 мин', steps:['Если бобовые уже готовы, просто разогрей их.', 'Курицу приготовь на сковороде или возьми заранее готовую.', 'Салат смешай отдельно, подавай рядом.', 'Если фасоль сухая, замочи заранее и свари заранее на 2–3 дня.'] }
+    ];
+    const dinners = [
+      { title:'Творог 200 г + овощи 200 г + хлебцы 30 г', time:'3 мин', steps:['Выложи творог в миску.', 'Овощи нарежь свежими.', 'Хлебцы съешь отдельно.'] },
+      { title:'Рыба 180 г + тушёные овощи 250 г', time:'20 мин', steps:['Рыбу запеки 15–18 минут или готовь на сковороде.', 'Овощи туши под крышкой 8–10 минут.', 'Для вкуса добавь чеснок, лимон и сухие травы.'] },
+      { title:'Омлет из 3 яиц + салат 200 г + сыр 30 г', time:'8–10 мин', steps:['Взбей яйца и приготовь омлет на антипригарной сковороде.', 'Сыр натри сверху или добавь внутрь в конце.', 'Салат подай свежим рядом.'] },
+      { title:'Курица или индейка 170 г + овощи 250 г', time:'15–20 мин', steps:['Мясо нарежь кусочками и обжарь до готовности.', 'Овощи добавь в ту же сковороду или протуши отдельно.', 'Используй паприку, чеснок, перец и соль.'] },
+      { title:'Греческий йогурт 250 г + ягоды 100 г + фрукт 150 г', time:'2 мин', steps:['Выложи йогурт в миску.', 'Добавь ягоды.', 'Фрукт нарежь сверху.'] }
+    ];
+    const snacks = [
+      { title:'Банан 120 г + йогурт 200 г', time:'1 мин', steps:['Йогурт открой и съешь вместе с бананом.'] },
+      { title:'Яблоко 150 г + орехи 25 г', time:'1 мин', steps:['Яблоко вымой и нарежь, орехи оставь как есть.'] },
+      { title:'Творог 150 г', time:'1 мин', steps:['Можно добавить корицу или немного ягод.'] },
+      { title:'2 варёных яйца', time:'10 мин', steps:['Отвари яйца заранее и храни в холодильнике 1–2 дня.'] },
+      { title:'Кефир 250 мл или 1 протеиновый батончик', time:'1 мин', steps:['Кефир лучше брать без сахара.', 'Батончик используй только когда нет обычной еды.'] }
+    ];
+
+    const groups = [
+      { name:'Завтраки', key:'breakfast', items:breakfasts },
+      { name:'Обеды', key:'lunch', items:lunches },
+      { name:'Ужины', key:'dinner', items:dinners },
+      { name:'Перекусы', key:'snack', items:snacks }
+    ];
+
+    const weekdays = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+    const shortWeekdays = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+    const trainingDays = [1,3,5,6];
+    let activeWeekday = 'all';
+
+    const plannerGrid = document.getElementById('plannerGrid');
+    const weekdayFilters = document.getElementById('weekdayFilters');
+    const mealPool = document.getElementById('mealPool');
+    const recipeList = document.getElementById('recipeList');
+
+    function defaultChoice(day, arrLength, shift=0){ return (day - 1 + shift) % arrLength; }
+    function getSaved(day, type, fallback){
+      const saved = localStorage.getItem(`monthplan_${day}_${type}`);
+      return saved !== null ? Number(saved) : fallback;
+    }
+    function setSaved(day, type, value){ localStorage.setItem(`monthplan_${day}_${type}`, value); }
+    function getDayDone(day){ return localStorage.getItem(`monthplan_done_${day}`) === '1'; }
+    function setDayDone(day, checked){ localStorage.setItem(`monthplan_done_${day}`, checked ? '1' : '0'); }
+    function getWorkoutDone(index){ return localStorage.getItem(`monthplan_workout_${index}`) === '1'; }
+    function setWorkoutDone(index, checked){ localStorage.setItem(`monthplan_workout_${index}`, checked ? '1' : '0'); }
+    function createOptions(arr, selectedIndex){
+      return arr.map((item, index) => `<option value="${index}" ${index === selectedIndex ? 'selected' : ''}>${index + 1}. ${item.title}</option>`).join('');
+    }
+
+    function createDayCard(day){
+      const weekdayIndex = (day - 1) % 7;
+      const breakfastIndex = getSaved(day, 'breakfast', defaultChoice(day, breakfasts.length, 0));
+      const lunchIndex = getSaved(day, 'lunch', defaultChoice(day, lunches.length, 1));
+      const dinnerIndex = getSaved(day, 'dinner', defaultChoice(day, dinners.length, 2));
+      const isTraining = trainingDays.includes(weekdayIndex + 1);
+
+      const card = document.createElement('div');
+      card.className = 'day-card';
+      card.dataset.weekday = weekdayIndex;
+      card.innerHTML = `
+        <div class="day-top">
+          <div>
+            <div class="day-name">День ${day}</div>
+            <div class="day-sub">${weekdays[weekdayIndex]}</div>
+          </div>
+          <span class="mini-tag">${isTraining ? 'тренировка' : 'восстановление'}</span>
+        </div>
+        <div class="meal-group">
+          <label for="breakfast-${day}">Завтрак</label>
+          <select id="breakfast-${day}" data-day="${day}" data-type="breakfast">${createOptions(breakfasts, breakfastIndex)}</select>
+        </div>
+        <div class="meal-group">
+          <label for="lunch-${day}">Обед</label>
+          <select id="lunch-${day}" data-day="${day}" data-type="lunch">${createOptions(lunches, lunchIndex)}</select>
+        </div>
+        <div class="meal-group">
+          <label for="dinner-${day}">Ужин</label>
+          <select id="dinner-${day}" data-day="${day}" data-type="dinner">${createOptions(dinners, dinnerIndex)}</select>
+        </div>
+        <div class="day-foot">
+          <span class="muted">день</span>
+          <label class="done-toggle"><input type="checkbox" data-done-day="${day}" ${getDayDone(day) ? 'checked' : ''}><span>готово</span></label>
+        </div>`;
+      return card;
+    }
+
+    function renderPlanner(){
+      plannerGrid.innerHTML = '';
+      for(let day=1; day<=30; day++) plannerGrid.appendChild(createDayCard(day));
+      document.querySelectorAll('select[data-day]').forEach(select => {
+        select.addEventListener('change', e => {
+          setSaved(e.target.dataset.day, e.target.dataset.type, Number(e.target.value));
+        });
+      });
+      document.querySelectorAll('input[data-done-day]').forEach(input => {
+        input.addEventListener('change', e => {
+          setDayDone(e.target.dataset.doneDay, e.target.checked);
+          updateProgress();
+        });
+      });
+      applyFilter();
+    }
+
+    function renderWeekdayFilters(){
+      const items = ['Все', ...weekdays];
+      weekdayFilters.innerHTML = items.map((item, index) => {
+        const value = index === 0 ? 'all' : String(index - 1);
+        const active = value === activeWeekday ? 'active' : '';
+        const label = index === 0 ? item : shortWeekdays[index - 1];
+        return `<button class="weekday-chip ${active}" data-filter="${value}" title="${item}">${label}</button>`;
+      }).join('');
+      document.querySelectorAll('.weekday-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeWeekday = btn.dataset.filter;
+          renderWeekdayFilters();
+          applyFilter();
+        });
+      });
+    }
+
+    function applyFilter(){
+      document.querySelectorAll('.day-card').forEach(card => {
+        card.style.display = (activeWeekday === 'all' || card.dataset.weekday === activeWeekday) ? 'block' : 'none';
+      });
+    }
+
+    function renderMealPool(){
+      mealPool.innerHTML = groups.map(group => `
+        <div class="meal-option">
+          <h4>${group.name}</h4>
+          <ul>${group.items.map(item => `<li>${item.title}</li>`).join('')}</ul>
+        </div>`).join('');
+    }
+
+    function renderRecipes(){
+      recipeList.innerHTML = groups.map(group => `
+        <article class="recipe-card">
+          <div class="recipe-head">
+            <div>
+              <h3>${group.name}</h3>
+              <div class="recipe-sub">каждое блюдо из списка</div>
+            </div>
+            <div class="index-badge">${group.items.length}</div>
+          </div>
+          ${group.items.map((item, idx) => `
+            <details ${idx===0 ? 'open' : ''}>
+              <summary>${item.title}</summary>
+              <div class="recipe-meta"><span>время: ${item.time}</span></div>
+              <ol class="recipe-steps">${item.steps.map(step => `<li>${step}</li>`).join('')}</ol>
+            </details>`).join('')}
+        </article>`).join('');
+    }
+
+
+    function bindWorkoutChecks(){
+      document.querySelectorAll('input[data-workout]').forEach(input => {
+        input.checked = getWorkoutDone(input.dataset.workout);
+        input.addEventListener('change', e => {
+          setWorkoutDone(e.target.dataset.workout, e.target.checked);
+          updateProgress();
+        });
+      });
+    }
+
+    function updateProgress(){
+      const doneDays = Array.from({length:30}, (_, i) => getDayDone(i + 1)).filter(Boolean).length;
+      const doneWorkouts = Array.from({length:4}, (_, i) => getWorkoutDone(i)).filter(Boolean).length;
+      document.getElementById('monthDone').textContent = `${doneDays} / 30`;
+      document.getElementById('weekDone').textContent = `${doneWorkouts} / 4`;
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.seg-btn').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.train-view').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.train).classList.add('active');
+      });
+    });
+
+    renderWeekdayFilters();
+    renderPlanner();
+    renderMealPool();
+    renderRecipes();
+    bindWorkoutChecks();
+    updateProgress();
+  </script>
+</body>
+</html>
